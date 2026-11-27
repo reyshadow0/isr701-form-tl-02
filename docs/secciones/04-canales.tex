@@ -1,0 +1,44 @@
+\section{Canales de comunicación}
+\label{sec:canales}
+
+Usamos el mismo criterio de la entrega~1~\cite{PFC_E1}: un canal es \textbf{síncrono} cuando la respuesta decide el siguiente paso o hay una persona esperando en la pantalla, y es \textbf{asíncrono} cuando quien envía no necesita esperar y un retraso de unos segundos es aceptable. La tabla~\ref{tab:canales} recorre cada canal del diagrama (figura~\ref{fig:c4n3}) con el RNF que justifica su tecnología.
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\textwidth}{@{}P{2.9cm} P{1.6cm} P{2.3cm} Y@{}}
+  \caption{Tipo, tecnología y justificación de cada canal.}
+  \label{tab:canales} \\
+  \toprule
+  \textbf{Canal} & \textbf{Tipo} & \textbf{Tecnología} & \textbf{Justificación con los RNF} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\emph{Tabla~\ref{tab:canales} (continuación)}} \\
+  \toprule
+  \textbf{Canal} & \textbf{Tipo} & \textbf{Tecnología} & \textbf{Justificación con los RNF} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Aplicación web (computadora y celular) $\rightarrow$ API Gateway & Síncrono & REST con JSON sobre HTTPS, con JWT & RNF-03: los dos navegadores hablan HTTP y JSON sin instalar nada. RNF-06: HTTPS cifra el informe y las notas en el camino, y el JWT dice quién pide y con qué rol. \\
+  \addlinespace
+  API Gateway $\rightarrow$ cada servicio (cinco rutas) & Síncrono & REST & RNF-06: el gateway valida el JWT una sola vez y ningún servicio queda expuesto sin esa validación. RNF-05: el limitador corta en el gateway lo que pase de 10 solicitudes por segundo por usuario (ráfagas de 20) y responde 429, así una pantalla que repite pedidos no satura a los servicios. Con 30 usuarios a la vez, el límite total queda muy por encima de lo que piden de forma normal. \\
+  \addlinespace
+  API Gateway $\rightarrow$ Usuarios (claves públicas) & Síncrono & REST (JWKS) & RNF-06: el gateway comprueba la firma del JWT con la clave pública de Usuarios y la guarda en memoria, así que no le pregunta a Usuarios en cada petición. \\
+  \addlinespace
+  Limitador $\rightarrow$ Redis & Síncrono & Protocolo de Redis & RNF-05: los contadores tienen que estar en un solo lugar para que el límite valga igual si mañana hay dos copias del gateway. Redis es solo del gateway. \\
+  \addlinespace
+  Evaluación y actas $\rightarrow$ Solicitudes y documentos & Síncrono & gRPC & El tribunal espera para abrir la rúbrica y el porcentaje de URKUND tiene que ser el último (en la entrega~1 es un dato PC/EC). En PE-U1 medimos gRPC en una sola máquina, con 5 repeticiones de 100 envíos~\cite{PEU1_CLQR}: con un cliente y mensajes de 100~bytes, la mediana de ida y vuelta fue de 0,291~ms y el percentil~95 de 0,365~ms. Sockets TCP fue más rápido (0,045~ms), pero la diferencia es de unos 0,25~ms en una sola consulta, y RNF-05 habla de 30 usuarios a la vez. Pesó más el contrato \texttt{.proto} que comparten los dos servicios y el plazo de 5~s: si Solicitudes no responde, Evaluación recibe un error claro y no abre la rúbrica. RNF-02 lo acepta: el tribunal califica en papel y registra después. \\
+  \addlinespace
+  \texttt{FechaAsignada}, \texttt{EstadoCambiado} y \texttt{ActaFirmada} (tres publicadores y seis consumos) & Asíncrono & RabbitMQ (AMQP) & RNF-02: si un consumidor está caído, el evento espera en su cola y los demás siguen trabajando. Elegimos RabbitMQ y no Kafka por el volumen: RNF-01 habla de 10 a 12 estudiantes por periodo, así que son unos pocos cientos de eventos al semestre. Necesitamos una cola por consumidor con confirmación de lectura, no guardar millones de mensajes para volver a leerlos, que es para lo que sirve Kafka. \\
+  \addlinespace
+  Notificaciones $\rightarrow$ aplicación web (por el gateway) & Asíncrono & WebSocket con STOMP & RNF-03: el aviso llega igual a la pantalla de la computadora y del celular. El servidor lo empuja cuando hay algo nuevo y la pantalla no tiene que preguntar a cada rato. \\
+  \addlinespace
+  Notificaciones $\rightarrow$ servicio de correo & Asíncrono & SMTP & HU-11: el correo es el canal que ya usan. RNF-02: si el envío falla, el aviso queda en BD Notificaciones y se reintenta. \\
+  \addlinespace
+  Cada repositorio $\rightarrow$ su base & Síncrono & JDBC, PostgreSQL & RNF-04: las actas y las notas solo están en BD Evaluación y solo Evaluación y actas las escribe, así que ningún otro servicio puede borrarlas. RNF-06: cada base guarda solo los datos de su servicio. \\
+  \addlinespace
+  Almacén de PDF $\rightarrow$ MinIO & Síncrono & API de S3 sobre HTTP & RNF-01: hasta 720~MB de PDF por periodo, fuera de la base. La entrega se confirma solo cuando el archivo quedó guardado. \\
+\end{xltabular}
+\endgroup
+
+No usamos Kafka ni sockets TCP en ningún canal. Kafka sobra para el volumen de RNF-01, y con sockets tendríamos que escribir a mano el formato, los plazos y los errores que gRPC ya trae.
