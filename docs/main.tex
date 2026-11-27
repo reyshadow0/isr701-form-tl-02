@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+
+% Datos de la actividad
+\newcommand{\codigoactividad}{FORM-TL-02}
+\newcommand{\nombreactividad}{Diseño de la arquitectura de microservicios del PFC}
+\newcommand{\integrantes}{Castro Coello Mario Sebastián \\ Loor Suárez Steffanny del Rocío \\ Quintero Rico Luis David \\ Rivas Piloso Dayver Yahir}
+\newcommand{\repositorio}{https://github.com/reyshadow0/isr701-form-tl-02}
+\newcommand{\fechaentrega}{29 de noviembre de 2026}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% Las figuras están en docs/diagramas/ y en evidencias/ (rutas relativas a docs/)
+\graphicspath{{diagramas/}{../evidencias/bosquejo/}}
+
+% Permite cortar URL largas en la bibliografía (evita desbordes)
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+
+% Columnas de ancho fijo, con texto alineado a la izquierda
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Marca visible para lo que falta completar; antes de entregar no debe quedar ninguna
+\newcommand{\pendiente}[1]{\textcolor{red}{\textbf{[Pendiente: #1]}}}
+
+% Si la sección de un integrante todavía no está en el repositorio, el documento compila igual
+\newcommand{\seccion}[3]{\IfFileExists{secciones/#1.tex}{\input{secciones/#1}}{\section{#2}\label{#3}\pendiente{falta subir \texttt{docs/secciones/#1.tex}}}}
+
+\hypersetup{pdftitle={\codigoactividad: \nombreactividad}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large\bfseries UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO\par}
+  \vspace{0.3cm}
+  {Facultad de Ciencias de la Computación y Diseño Digital\par}
+  {Carrera de Software\par}
+  \vspace{2.5cm}
+  {\large Aplicaciones Distribuidas (ISR-701)\par}
+  \vspace{1.5cm}
+  {\Large\bfseries \codigoactividad\par}
+  \vspace{0.4cm}
+  {\LARGE \nombreactividad\par}
+  \vspace{0.6cm}
+  {\large Equipo CLQR\par}
+  \vfill
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Integrantes:}      & \begin{tabular}[t]{@{}l@{}}\integrantes\end{tabular} \\[2pt]
+    \textbf{Docente:}          & Gleiston Cicerón Guerrero Ulloa, PhD \\
+    \textbf{Nivel / paralelo:} & Séptimo nivel / B \\
+    \textbf{Periodo:}          & SPA 2026--2027 \\
+    \textbf{Fecha:}            & \fechaentrega \\
+  \end{tabular}
+  \par\vspace{1cm}
+  {\small Repositorio: \url{\repositorio}\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\seccion{01-introduccion}{Introducción}{sec:introduccion}
+\seccion{02-diagrama}{Diagrama C4 de nivel 3}{sec:diagrama}
+\seccion{03-servicios}{Tabla de servicios}{sec:servicios}
+\seccion{04-canales}{Canales de comunicación}{sec:canales}
+\seccion{05-retroalimentacion}{Retroalimentación de la revisión de diseño}{sec:retro}
+\seccion{06-declaracion-ia}{Declaración de uso de inteligencia artificial}{sec:ia}
+
+\printbibliography[heading=bibintoc,title={Referencias}]
+
+\end{document}

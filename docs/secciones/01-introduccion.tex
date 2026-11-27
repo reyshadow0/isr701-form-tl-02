@@ -1,0 +1,33 @@
+\section{Introducción}
+\label{sec:introduccion}
+
+El docente nos pidió escoger uno de los cuatro Proyectos Fin de Curso (PFC) del equipo, porque cada integrante de CLQR hace su PFC con otro grupo. Escogimos el \emph{Sistema de gestión de pre-sustentaciones}, el PFC de Mario con el equipo BCCP. Su entrega~1 ya tiene los requisitos, el C4 de nivel~1 (contexto) y de nivel~2 (contenedores), y dos decisiones de arquitectura: ADR-001 (estilo) y ADR-002 (comunicación)~\cite{PFC_E1}. Copiamos esos diagramas y esos ADR a \nolinkurl{docs/diagramas/} y \nolinkurl{docs/adr/} de este repositorio, sin cambiarlos, porque son el punto de partida.
+
+En este taller abrimos cada contenedor y bajamos al nivel~3 (componentes). El documento tiene:
+
+\begin{itemize}
+  \item el diagrama C4 de nivel~3 y cómo leerlo (sección~\ref{sec:diagrama});
+  \item la tabla de servicios, con la responsabilidad, los datos, los endpoints o eventos y las historias de usuario (HU) que atiende cada uno (sección~\ref{sec:servicios});
+  \item los canales de comunicación, cada uno con su tipo, su tecnología y el requisito no funcional (RNF) que la justifica (sección~\ref{sec:canales});
+  \item lo que nos observaron en la revisión de diseño y qué cambiamos (sección~\ref{sec:retro}).
+\end{itemize}
+
+Las HU y los RNF son los de la entrega~1 del PFC: HU-01 a HU-12 y RNF-01 a RNF-06, con las características de calidad de ISO/IEC~25010~\cite{ISOIEC25010_2023}. Aquí las HU cumplen el papel de requisitos funcionales.
+
+\subsection{Bosquejo a mano}
+
+Antes de pasar el diseño a draw.io lo dibujamos a mano. La figura~\ref{fig:bosquejo} es la foto de ese bosquejo, con la fecha a la vista.
+
+\IfFileExists{../evidencias/bosquejo/bosquejo-c4-nivel3.jpg}{%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{bosquejo-c4-nivel3.jpg}
+  \caption{Bosquejo a mano del C4 de nivel~3.}
+  \label{fig:bosquejo}
+\end{figure}}{%
+\begin{figure}[H]
+  \centering
+  \pendiente{subir la foto a \texttt{evidencias/bosquejo/bosquejo-c4-nivel3.jpg}}
+  \caption{Bosquejo a mano del C4 de nivel~3.}
+  \label{fig:bosquejo}
+\end{figure}}
