@@ -1,0 +1,87 @@
+\section{Tabla de servicios}
+\label{sec:servicios}
+
+La tabla~\ref{tab:servicios} describe los cinco microservicios del diagrama. Los endpoints se escriben como los recibe cada servicio. Desde fuera se llaman a través del API Gateway con el prefijo de su ruta: por ejemplo, \texttt{POST /solicitudes} se llama como \texttt{POST /api/solicitudes}. Las HU son las de la entrega~1 del PFC~\cite{PFC_E1}. En la última columna se distinguen las HU que atiende directamente cada servicio de aquellas en las que participa como apoyo.
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\textwidth}{@{}P{2.0cm} P{2.9cm} P{3.4cm} Y P{1.6cm}@{}}
+  \caption{Servicios, datos que les pertenecen, endpoints o eventos e historias de usuario que atienden.}
+  \label{tab:servicios} \\
+  \toprule
+  \textbf{Servicio} & \textbf{Responsabilidad} & \textbf{Datos que le pertenecen} & \textbf{Endpoints y eventos} & \textbf{HU} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{@{}l}{\emph{Tabla~\ref{tab:servicios} (continuación)}} \\
+  \toprule
+  \textbf{Servicio} & \textbf{Responsabilidad} & \textbf{Datos que le pertenecen} & \textbf{Endpoints y eventos} & \textbf{HU} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Usuarios &
+  Saber quién es cada usuario y qué rol tiene, y emitir el JWT con ese rol. &
+  Cuentas (correo institucional y hash de contraseña), roles y claves de firma del JWT. &
+  REST: \texttt{POST /auth/login}, \texttt{GET /usuarios/\{id\}}, \texttt{GET /.well-known/jwks.json} (lo usa el gateway). No publica ni consume eventos. &
+  HU-01, HU-04, HU-07 (apoyo: control de acceso) \\
+  \addlinespace
+  Cronograma &
+  Programar cada predefensa: fecha, sala, tutor y tribunal. &
+  Predefensas (fecha, hora y sala), asignaciones (tutor, presidente y dos miembros), historial de cambios, copia del estado de cada solicitud y tabla \emph{outbox}. &
+  REST: \texttt{POST /cronograma}, \texttt{PUT /asignaciones/\{id\}}, \texttt{GET /asignaciones?periodo=}. Publica \texttt{FechaAsignada}. Consume \texttt{EstadoCambiado}. &
+  HU-06; HU-11 (apoyo) \\
+  \addlinespace
+  Solicitudes y documentos &
+  Llevar el expediente del estudiante: solicitud, estado, versiones del informe y reporte de URKUND. &
+  Solicitudes, estados y su historial, datos de cada PDF (versión, fecha, tamaño y ubicación), porcentaje de URKUND, copia de la fecha y del tribunal, y tabla \emph{outbox}. Los PDF, en MinIO. &
+  REST: \texttt{POST /solicitudes}, \texttt{GET /solicitudes/\{id\}}, \texttt{GET /solicitudes?\allowbreak periodo=\&estado=}, \texttt{POST /solicitudes/\{id\}/\allowbreak documentos}, \texttt{GET /solicitudes/\{id\}/\allowbreak documentos/\allowbreak\{version\}}, \texttt{PUT /solicitudes/\{id\}/urkund}, \texttt{GET /reportes?periodo=}. gRPC: \texttt{ConsultarSolicitud}. Publica \texttt{EstadoCambiado}. Consume \texttt{FechaAsignada}. &
+  HU-01, HU-02, HU-03, HU-04, HU-05, HU-10, HU-12; HU-07, HU-08, HU-11 (apoyo) \\
+  \addlinespace
+  Evaluación y actas &
+  Registrar las notas de la predefensa y generar el acta. &
+  Rúbrica, calificación y observaciones de cada miembro, bitácora de cambios, 60\,\% del docente, nota final, actas, copia del tribunal asignado y tabla \emph{outbox}. &
+  REST: \texttt{GET /expedientes-asignados}, \texttt{POST /evaluaciones}, \texttt{PUT /evaluaciones/\{id\}}, \texttt{POST /actas}, \texttt{GET /actas/\{id\}}. Cliente gRPC de \texttt{ConsultarSolicitud}. Publica \texttt{ActaFirmada}. Consume \texttt{FechaAsignada}. &
+  HU-07, HU-08, HU-09; HU-11 (apoyo) \\
+  \addlinespace
+  Notificaciones &
+  Avisar a cada participante, en la pantalla y por correo. &
+  Avisos (destinatario, tipo, solicitud, si se leyó), intentos de envío y avisos pendientes. &
+  REST: \texttt{GET /avisos}, \texttt{PUT /avisos/\{id\}/leido}. WebSocket: \texttt{/ws/avisos}. Consume \texttt{FechaAsignada}, \texttt{EstadoCambiado} y \texttt{ActaFirmada}. Envía correos por SMTP. &
+  HU-11; HU-01, HU-06, HU-09 (apoyo) \\
+\end{xltabular}
+\endgroup
+
+\subsection{Cada HU con su servicio}
+
+La tabla~\ref{tab:trazabilidad} recorre las doce HU. Ninguna queda sin servicio y ningún servicio queda sin HU. Usuarios no tiene una HU propia en la entrega~1, pero sin él no se cumplen los criterios de acceso de HU-01 (\enquote{una solicitud sin estudiante autenticado es rechazada}), HU-04 (el estudiante solo ve sus solicitudes) y HU-07 (el docente solo ve los expedientes de sus tribunales), ni el RNF-06.
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\textwidth}{@{}P{3.6cm} P{3.2cm} Y@{}}
+  \caption{Servicio que atiende cada historia de usuario.}
+  \label{tab:trazabilidad} \\
+  \toprule
+  \textbf{Historia de usuario} & \textbf{Servicio principal} & \textbf{Otros servicios que participan} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{@{}l}{\emph{Tabla~\ref{tab:trazabilidad} (continuación)}} \\
+  \toprule
+  \textbf{Historia de usuario} & \textbf{Servicio principal} & \textbf{Otros servicios que participan} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  HU-01 Registrar solicitud & Solicitudes y documentos & Usuarios (estudiante autenticado); Notificaciones (aviso del estado inicial) \\
+  HU-02 Entregar informe & Solicitudes y documentos & --- \\
+  HU-03 Adjuntar reporte de similitud & Solicitudes y documentos & --- \\
+  HU-04 Consultar estado & Solicitudes y documentos & Usuarios (solo sus solicitudes) \\
+  HU-05 Revisar solicitudes & Solicitudes y documentos & --- \\
+  HU-06 Registrar asignaciones & Cronograma & Notificaciones (aviso de la asignación) \\
+  HU-07 Consultar expedientes asignados & Evaluación y actas (lista) & Solicitudes y documentos (descarga del PDF); Usuarios (solo sus tribunales) \\
+  HU-08 Registrar evaluación & Evaluación y actas & Solicitudes y documentos (informe y URKUND, por gRPC) \\
+  HU-09 Generar acta & Evaluación y actas & Notificaciones (aviso de acta firmada) \\
+  HU-10 Entregar corrección & Solicitudes y documentos & --- \\
+  HU-11 Recibir avisos & Notificaciones & Cronograma, Solicitudes y Evaluación (publican los eventos) \\
+  HU-12 Generar reportes & Solicitudes y documentos & --- \\
+\end{xltabular}
+\endgroup
