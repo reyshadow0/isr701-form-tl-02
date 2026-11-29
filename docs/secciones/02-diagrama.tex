@@ -1,0 +1,61 @@
+\section{Diagrama C4 de nivel 3}
+\label{sec:diagrama}
+
+La figura~\ref{fig:c4n3} es el C4 de nivel~3 (componentes). Parte del nivel~2 de la entrega~1~\cite{PFC_E1} y abre cada contenedor: el API Gateway y los cinco microservicios. El archivo editable está en \nolinkurl{docs/diagramas/c4-nivel3-componentes.drawio}. Las exportaciones en PDF y PNG están en la misma carpeta y se pueden ampliar para leer los rótulos.
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \IfFileExists{diagramas/c4-nivel3-componentes.pdf}{%
+    \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{c4-nivel3-componentes.pdf}}{%
+    \pendiente{falta \texttt{docs/diagramas/c4-nivel3-componentes.pdf}}}
+  \caption{C4 de nivel~3: componentes del Sistema de gestión de pre-sustentaciones. Línea continua: síncrona; línea punteada: asíncrona; línea azul sin rótulo: llamada dentro del mismo servicio.}
+  \label{fig:c4n3}
+\end{figure}
+\end{landscape}
+
+
+\subsection{Cómo leer el diagrama}
+
+\begin{itemize}
+  \item \textbf{Entrada única.} Tanto desde la computadora como desde
+  un celular los usuarios acceden a la misma aplicación web en Angular (RNF-03).
+  Todas las peticiones pasan por el API Gateway en donde se
+  valida el JWT, se controla la cantidad de solicitudes y se dirige
+  cada petición al servicio correspondiente.
+  \texttt{/auth/login} es la excepción, ya que permite iniciar sesión
+  sin tener previamente un token. El limitador permite 10 solicitudes
+  por segundo por usuario, con ráfagas de hasta 20, y utiliza Redis
+  para mantener los contadores. Los avisos en tiempo real se reciben
+  mediante WebSocket.
+  \item \textbf{Una responsabilidad por servicio.} El sistema se divide
+  en 5 microservicios: Usuarios administra las cuentas y los roles,
+  Cronograma organiza las fechas, salas y asignaciones de tutores y tribunales, Solicitudes y
+  documentos gestiona el expediente del estudiante, Evaluación y actas
+  se encarga de las calificaciones y la generación del acta, y
+  Notificaciones administra los avisos a los participantes.
+  \item \textbf{Componentes internos.} Los servicios cuentan con
+  controladores REST que reciben las peticiones, gestores que aplican
+  las reglas del negocio y repositorios que acceden a los datos.
+  Dependiendo de su responsabilidad, también se incluyen componentes
+  para publicar o consumir eventos. Las líneas azules representan
+  llamadas internas que no pasan por la red.
+  \item \textbf{Una base de datos por servicio.} Cada microservicio
+  administra su propia base PostgreSQL, sin acceder directamente
+  a las bases de los demás. Los documentos PDF se almacenan en
+  MinIO y son gestionados únicamente por Solicitudes y documentos,
+  con un límite de 20 MB por archivo.
+  \item \textbf{Eventos con outbox.} Cronograma, Solicitudes y documentos,
+  Evaluación y actas utilizan el patrón \emph{outbox}. El cambio
+  realizado y su evento se guardan dentro de la misma transacción
+  de la base de datos. Después el publicador envía el evento a
+  RabbitMQ. De esta manera, si la cola de mensajes no está disponible,
+  el evento queda almacenado para enviarlo posteriormente.
+  \item \textbf{Una sola llamada directa entre servicios.} Evaluación
+  y actas consulta mediante gRPC a Solicitudes y documentos para
+  verificar el informe y el reporte de URKUND antes de habilitar
+  la rúbrica. Esta consulta tiene un plazo máximo de 5 segundos,
+  si no se puede verificar la información, no se habilita la
+  evaluación. Las demás interacciones de negocio entre los
+  microservicios se realizan mediante eventos en RabbitMQ.
+\end{itemize}
